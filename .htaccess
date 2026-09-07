@@ -1,0 +1,18 @@
+# جلوگیری از لیست شدن محتویات پوشه
+Options -Indexes
+
+# جلوگیری از دسترسی مستقیم به فایل‌های حساس
+<FilesMatch "^(config\.php|config\.example\.php|schema\.sql|migrate_existing\.sql|seed_admin\.sql|\.env)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# جلوگیری از دسترسی به پوشه‌های داخلی از طریق مرورگر
+RewriteEngine On
+RewriteCond %{REQUEST_URI} ^/(config|src|sql|storage)(/|$) [NC]
+RewriteRule ^ - [F,L]

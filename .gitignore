@@ -1,0 +1,17 @@
+# پیکربندی محلی — حاوی اعتبارنامه دیتابیس است، هرگز commit نشود
+/config/config.php
+
+# لاگ‌ها و فایل‌های موقت
+/storage/*.log
+/storage/cache/
+*.log
+
+# فایل‌های سیستم‌عامل و ویرایشگر
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# وابستگی‌ها (در صورت افزوده شدن Composer در آینده)
+/vendor/
+composer.lock
