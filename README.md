@@ -1,158 +1,170 @@
-# CRM ملک و معمار
+# Melk-o-Memar CRM
 
-سیستم مدیریت ارتباط با مشتری (CRM) اختصاصی برای یک آژانس املاک، به زبان PHP خالص
-(بدون فریم‌ورک)، با پایگاه‌داده MySQL و رابط کاربری Bootstrap 5 (راست‌به‌چپ).
+A custom customer-relationship-management system for a real-estate agency,
+built in plain PHP (no framework), MySQL, and Bootstrap 5. The UI is
+Persian/RTL, since that's the audience, but this documentation is in English.
 
-مدیریت **فایل‌های ملکی**، **مشتریان** هر فایل، **تاریخچه تماس‌ها**، **حضور و
-غیاب کارکنان** و **گزارش‌گیری مدیریتی** — با کنترل دسترسی بر اساس نقش کاربر.
+It manages **property files**, each file's **customers**, a full **contact
+history**, **staff attendance**, and a **management dashboard** — all gated
+by role-based access control.
 
-## امکانات
+## Features
 
-- 🔐 ورود امن با هش رمز (`password_hash`)، محافظت CSRF، و نشست امن (HttpOnly + SameSite)
-- 👥 چهار نقش کاربری با دسترسی‌های متفاوت: **مدیر**، **سوپروایزر**، **کارشناس فروش**، **ادمین اینستاگرام**
-- 📁 مدیریت فایل‌های ملکی به همراه مشخصات کامل (متراژ، قیمت، سند، موقعیت و ...)
-- 👤 ثبت مشتری برای هر فایل + تاریخچهٔ کامل گزارش‌های تماس
-- 🔒 محرمانه‌سازی شماره تماس و آدرس دقیق برای کاربرانی که مالک فایل نیستند
-- 🔎 جست‌وجوی ساده و جست‌وجوی پیشرفته (فیلتر بر اساس متراژ، قیمت، سال ساخت، ...)
-- 🗓 ثبت و گزارش حضور و غیاب کارکنان
-- 📊 داشبورد مدیریتی با آمار کلی، نمودار تماس‌های ۷ روز اخیر و گزارش قابل چاپ (PDF از طریق چاپ مرورگر)
-- 🖨️ خروجی چاپی هر فایل ملکی
+- 🔐 Secure login (`password_hash`/`password_verify`), CSRF protection on
+  every form, and hardened sessions (HttpOnly + SameSite + regenerated ID)
+- 👥 Four roles with different permissions: **admin**, **supervisor**,
+  **sales rep**, **instagram admin**
+- 📁 Property file management with full details (area, price, deed status,
+  location, etc.)
+- 👤 Customers attached to each file, plus a full history of contact reports
+- 🔒 Phone numbers and exact addresses are hidden from anyone who isn't the
+  file's owner (or an admin)
+- 🔎 Quick search plus an advanced search (filter by area, price, year
+  built, deed status, ...)
+- 🗓 Staff attendance logging and reporting
+- 📊 Management dashboard: totals, a 7-day contact-volume chart, and a
+  printable report (PDF via the browser's print dialog)
+- 🖨️ Printable summary for any single property file
 
-## ساختار پروژه
+## Project structure
 
 ```
 .
-├── index.php                 صفحه اصلی: فهرست فایل‌های ملکی
-├── login.php / logout.php    ورود و خروج
-├── add_file.php / edit_file.php / delete_file.php       عملیات روی فایل ملکی
-├── add_customer.php / edit_customer.php / delete_customer.php   عملیات روی مشتری
-├── update_status.php         ثبت گزارش تماس
-├── save_property_details.php ثبت/ویرایش مشخصات فایل
-├── create_user.php / update_user.php / delete_user.php / reset_password.php   مدیریت کاربران
-├── users_manage.php          صفحه مدیریت کاربران
-├── advanced_search.php       جست‌وجوی پیشرفته
-├── attendance.php            حضور و غیاب
-├── report.php                داشبورد مدیریتی و گزارش‌ها
-├── print_file.php            نسخه چاپی یک فایل ملکی
+├── index.php                 Main page: list of property files
+├── login.php / logout.php    Authentication
+├── add_file.php / edit_file.php / delete_file.php          Property file CRUD
+├── add_customer.php / edit_customer.php / delete_customer.php   Customer CRUD
+├── update_status.php         Log a contact report
+├── save_property_details.php Create/update a file's details
+├── create_user.php / update_user.php / delete_user.php / reset_password.php   User management
+├── users_manage.php          User management page
+├── advanced_search.php       Advanced search
+├── attendance.php            Attendance
+├── report.php                Management dashboard & reports
+├── print_file.php            Printable view of one property file
 │
 ├── config/
-│   ├── config.example.php    الگوی پیکربندی (commit می‌شود)
-│   └── config.php            پیکربندی واقعی با اعتبارنامه دیتابیس (⚠️ commit نمی‌شود)
+│   ├── config.example.php    Config template (committed)
+│   └── config.php            Real config with DB credentials (⚠️ never committed)
 │
 ├── src/
-│   ├── bootstrap.php         نقطه شروع مشترک: نشست، خطا، هدرهای امنیتی
-│   ├── db.php                اتصال PDO
-│   ├── auth.php              احراز هویت، نقش‌ها، CSRF، مالکیت فایل
-│   ├── helpers.php           توابع کمکی عمومی (e, redirect, flash, ...)
+│   ├── bootstrap.php         Shared entry point: session, error handling, security headers
+│   ├── db.php                PDO connection
+│   ├── auth.php              Auth, roles, CSRF, file-ownership checks
+│   ├── helpers.php           General helpers (e, redirect, flash, ...)
 │   └── views/
-│       ├── header.php        سربرگ مشترک صفحات
-│       └── footer.php        پاورقی مشترک صفحات
+│       ├── header.php        Shared page header
+│       └── footer.php        Shared page footer
 │
 ├── sql/
-│   ├── schema.sql             ساختار کامل دیتابیس (نصب تازه)
-│   ├── migrate_existing.sql   ارتقای یک نصب قدیمی به ساختار جدید
-│   └── seed_admin.sql         ساخت اولین کاربر مدیر
+│   ├── schema.sql             Full schema for a fresh install
+│   ├── migrate_existing.sql   Upgrade an existing install to the new schema
+│   └── seed_admin.sql         Create the first admin user
 │
 ├── assets/
-│   ├── style.css              استایل‌های اختصاصی
-│   ├── logo.png                (باید توسط شما اضافه شود)
-│   └── .htaccess               جلوگیری از اجرای PHP در این پوشه
+│   ├── style.css               Site-specific styling
+│   ├── logo.png                 (add your own — not included)
+│   └── .htaccess                Blocks PHP execution in this folder
 │
-├── storage/                    لاگ خطاها (خارج از دسترس عمومی)
-└── .htaccess                   قوانین امنیتی سطح ریشه
+├── storage/                    Error log directory (not web-accessible)
+└── .htaccess                   Root-level security rules
 ```
 
-## نقش‌ها و سطح دسترسی
+## Roles and permissions
 
-| نقش | فایل‌های ملکی | مشتری | شماره تماس | حضور و غیاب | مدیریت کاربران |
+| Role | Property files | Customers | Phone numbers | Attendance | User management |
 |---|---|---|---|---|---|
-| **مدیر (admin)** | افزودن/ویرایش/حذف همه | افزودن/ویرایش/حذف همه | مشاهده همه | مشاهده و ثبت | کامل |
-| **سوپروایزر (supervisor)** | افزودن/ویرایش (بدون حذف) | ویرایش، ثبت گزارش | فقط فایل‌های زیرمجموعه | مشاهده و ثبت | ندارد |
-| **کارشناس فروش (sales)** | فقط فایل‌های خودش | افزودن/ویرایش برای فایل خودش | فقط فایل‌های خودش | ندارد | ندارد |
-| **ادمین اینستاگرام (instagram_admin)** | ندارد | فقط افزودن مشتری | ندارد | ندارد | ندارد |
+| **admin** | full CRUD on all | full CRUD on all | sees all | view & log | full |
+| **supervisor** | add/edit (no delete) | edit, log contact reports | only files they supervise | view & log | none |
+| **sales rep** | only their own files | add/edit on their own files | only their own files | none | none |
+| **instagram_admin** | none | add customers only | none | none | none |
 
-مالکیت فایل بر اساس تطبیق نام کامل کاربر (`fullname`) با ستون `salesperson` در
-جدول `property_files` تعیین می‌شود.
+Ownership of a file is determined by matching the logged-in user's full name
+(`fullname`) against the `salesperson` column on `property_files`.
 
-## نصب
+## Installation
 
-### پیش‌نیازها
+### Requirements
 
-- PHP ≥ 8.1 با افزونه‌های `pdo_mysql`، `mbstring`
-- MySQL/MariaDB ≥ 5.7 (ترجیحاً با پشتیبانی InnoDB)
-- Apache با `mod_rewrite` (برای `.htaccess`)
+- PHP ≥ 8.1 with the `pdo_mysql` and `mbstring` extensions
+- MySQL/MariaDB ≥ 5.7 (InnoDB recommended)
+- Apache with `mod_rewrite` (for `.htaccess`)
 
-### مراحل
+### Steps
 
-1. **کلون یا آپلود پروژه** روی هاست:
+1. **Clone or upload the project** to your host:
    ```bash
-   git clone <repo-url> crm
+   git clone https://github.com/Erfaani/real-estate-crm.git crm
    cd crm
    ```
 
-2. **ساخت پایگاه‌داده و اجرای schema**:
+2. **Create the database and load the schema**:
    ```bash
    mysql -u USERNAME -p -e "CREATE DATABASE crm_database CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
    mysql -u USERNAME -p crm_database < sql/schema.sql
    ```
 
-   > اگر از نصب قبلی ارتقا می‌دهید (نه نصب تازه)، به‌جای `schema.sql` این را اجرا کنید
-   > (و قبلش حتماً بکاپ بگیرید):
+   > Upgrading an existing installation instead of starting fresh? Back up
+   > first, then run the migration script instead of `schema.sql`:
    > ```bash
    > mysqldump -u USERNAME -p crm_database > backup.sql
    > mysql -u USERNAME -p crm_database < sql/migrate_existing.sql
    > ```
 
-3. **ساخت فایل پیکربندی**:
+3. **Create your config file**:
    ```bash
    cp config/config.example.php config/config.php
    ```
-   مقادیر `db.host`, `db.name`, `db.user`, `db.pass` را با اطلاعات واقعی خود
-   جایگزین کنید. اگر سایت روی HTTPS است، `app.https` را `true` نگه دارید.
+   Fill in `db.host`, `db.name`, `db.user`, `db.pass` with your real
+   credentials. Keep `app.https` set to `true` if the site runs on HTTPS.
 
-4. **ساخت اولین کاربر مدیر**:
+4. **Create the first admin user**:
    ```bash
    php -r "echo password_hash('YOUR_STRONG_PASSWORD', PASSWORD_DEFAULT), PHP_EOL;"
    ```
-   خروجی را در `sql/seed_admin.sql` به‌جای `REPLACE_WITH_HASH` بگذارید، سپس:
+   Paste the output into `sql/seed_admin.sql` in place of `REPLACE_WITH_HASH`,
+   then run:
    ```bash
    mysql -u USERNAME -p crm_database < sql/seed_admin.sql
    ```
 
-5. **افزودن لوگو** (اختیاری): فایل `logo.png` خود را در `assets/` قرار دهید.
-   در نبود آن، برنامه بدون خطا و بدون نمایش تصویر شکسته کار می‌کند.
+5. **Add a logo** (optional): drop your `logo.png` into `assets/`. The app
+   degrades gracefully — no broken-image icon — if it's missing.
 
-6. وارد `login.php` شوید و با کاربر مدیر ساخته‌شده وارد سیستم شوید.
+6. Open `login.php` and sign in with the admin account you just created.
 
-### توسعه محلی
+### Local development
 
-برای دیدن خطاهای کامل به‌جای پیام عمومی، در `config/config.php`:
+To see full error messages instead of a generic one, set in
+`config/config.php`:
 ```php
 'app' => [
     'env' => 'development',
     ...
 ]
 ```
-هرگز این مقدار را روی سرور اصلی `production` نگذارید — در حالت development جزئیات
-فنی خطاها (از جمله ساختار کوئری‌ها) به کاربر نمایش داده می‌شود.
+Never leave this as `development` on a live server — it exposes internal
+details (including query structure) in error output.
 
-## نکات امنیتی
+## Security notes
 
-- فایل `config/config.php` هرگز نباید commit یا در دسترس عمومی قرار گیرد
-  (در `.gitignore` و `.htaccess` مسدود شده است).
-- همه فرم‌های POST دارای توکن CSRF هستند و روی سرور اعتبارسنجی می‌شوند.
-- همه کوئری‌های دیتابیس با Prepared Statements (PDO) نوشته شده‌اند.
-- رمزهای عبور با `password_hash()`/`password_verify()` ذخیره و بررسی می‌شوند.
-- در صورت درز اطلاعات یا شک به دسترسی غیرمجاز، رمز دیتابیس را در پنل هاست
-  عوض کرده و در `config/config.php` به‌روزرسانی کنید.
+- `config/config.php` must never be committed or made publicly accessible
+  (it's blocked by both `.gitignore` and `.htaccess`).
+- Every POST form carries a CSRF token, verified server-side with
+  `hash_equals()`.
+- All database queries use PDO prepared statements.
+- Passwords are stored and checked with `password_hash()`/`password_verify()`.
+- If you suspect the database credentials leaked, rotate them on the host
+  and update `config/config.php`.
 
-## مسائل شناخته‌شده / محدودیت‌ها
+## Known limitations
 
-- سیستم فاقد لایه تست خودکار است؛ تغییرات باید به‌صورت دستی روی یک نسخه تستی
-  از دیتابیس بررسی شوند.
-- مالکیت فایل بر اساس تطبیق متنی نام است، نه شناسه رابطه‌ای؛ تغییر نام کامل
-  یک کاربر می‌تواند مالکیت فایل‌های قبلی او را از بین ببرد.
+- There is no automated test suite; changes should be verified manually
+  against a staging copy of the database before deploying.
+- File ownership is matched by name string, not by a foreign key. Renaming
+  a user's full name can silently disconnect them from files they used to
+  own.
 
-## مجوز
+## License
 
-استفاده داخلی — بدون مجوز عمومی مشخص.
+Internal use — no public license specified.
